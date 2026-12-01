@@ -7,12 +7,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/**
- * 短链实体，对应表 t_short_link。
- *
- * <p>{@code IdType.INPUT}：主键由我们的雪花发号器生成，不让 MyBatis-Plus 自己生成。
- * 这一点很重要——如果让 MP 自动生成，短码和 ID 就脱钩了。
- */
+/** 短链实体，对应表 t_short_link。 */
 @Data
 @TableName("t_short_link")
 public class ShortLinkEntity {

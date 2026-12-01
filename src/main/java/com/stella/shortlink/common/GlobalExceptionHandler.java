@@ -10,12 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.stream.Collectors;
 
-/**
- * 全局异常处理。
- *
- * <p>三个 handler 分别对应：业务异常（可预期）、参数校验失败、未知异常（bug）。
- * 让 Controller 里不用写一行 try-catch。
- */
+/** 全局异常处理。 */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -36,10 +31,7 @@ public class GlobalExceptionHandler {
                 .body(Result.fail(ErrorCode.INVALID_URL.getCode(), message));
     }
 
-    /**
-     * 请求体不是合法 JSON（比如少个引号）。这是客户端的问题，应该回 400 而不是 500，
-     * 否则监控里会把它算成服务端故障。
-     */
+    /** 请求体不是合法 JSON（比如少个引号）。这是客户端的问题，应该回 400 而不是 500， */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Result<Void>> handleUnreadableBody(HttpMessageNotReadableException e) {
         log.warn("请求体解析失败: {}", e.getMessage());

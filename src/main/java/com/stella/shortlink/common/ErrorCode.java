@@ -3,12 +3,7 @@ package com.stella.shortlink.common;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
-/**
- * 业务错误码。
- *
- * <p>为什么错误码要带 HTTP 状态？因为同一个异常在「JSON 接口」和「浏览器跳转」两种场景下
- * 需要不同的响应：接口返回 {"code":40401}，跳转要真的回 404。
- */
+/** 业务错误码。 */
 @Getter
 public enum ErrorCode {
 

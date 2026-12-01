@@ -10,13 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
-/**
- * 把内存里的访问计数批量刷回数据库。
- *
- * <p>每 10 秒刷一次，而不是每次访问都写库——这就是「批量写」换取吞吐。
- * 代价是服务若被强杀（kill -9），最后 10 秒的计数会丢；
- * 正常关闭时 {@link #flushOnShutdown()} 会兜底刷一次。
- */
+/** 把内存里的访问计数批量刷回数据库。 */
 @Slf4j
 @Component
 @RequiredArgsConstructor

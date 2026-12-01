@@ -32,17 +32,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-/**
- * 短链核心业务。
- *
- * <p>最值得读的几个方法：
- * <ul>
- *   <li>{@link #create} —— 单条：发号 + 编码 + 落库，含唯一键冲突重试</li>
- *   <li>{@link #createBatch} —— 批量：一条 SQL 插 100 条，部分成功</li>
- *   <li>{@link #resolve} —— 查缓存 → 查库 → 回填，含防穿透与过期判断</li>
- *   <li>{@link #groupStats} —— 分组统计，一条聚合 SQL 避免 N+1</li>
- * </ul>
- */
+/** 短链核心业务。 */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -60,12 +50,7 @@ public class ShortLinkService {
     private final LinkCache linkCache;
     private final LinkVisitCounter visitCounter;
 
-    /**
-     * 生成单条短链。
-     *
-     * <p>先发号再插入，而不是「插入后拿自增 ID 回写」——
-     * 后者需要两条 SQL，而且分库后自增 ID 会冲突。
-     */
+    /** 生成单条短链。 */
     @Transactional
     public CreateLinkResponse create(String originalUrl, Integer expireDays) {
         UrlValidator.validate(originalUrl, properties.getDomain());
@@ -92,17 +77,7 @@ public class ShortLinkService {
         throw new BusinessException(ErrorCode.SYSTEM_ERROR, "生成短码失败，请重试");
     }
 
-    /**
-     * 批量生成短链。
-     *
-     * <p>三个设计取舍：
-     * <ol>
-     *   <li><b>先校验再批量插入</b>：单条 SQL 插入所有合法项，而不是循环 insert（100 次网络往返）。</li>
-     *   <li><b>部分成功</b>：个别 URL 不合法不影响其它条，逐条返回结果和原因。</li>
-     *   <li><b>不做批内去重</b>：同一批次里重复的 URL 会生成不同短码，
-     *       因为统计需要区分「不同渠道的同一目标」，去重会让数据混在一起。</li>
-     * </ol>
-     */
+    /** 批量生成短链。 */
     @Transactional
     public BatchCreateResponse createBatch(BatchCreateRequest request) {
         String group = normalizeGroup(request.group());
@@ -135,9 +110,7 @@ public class ShortLinkService {
         return new BatchCreateResponse(group, items.size(), success, items.size() - success, items);
     }
 
-    /**
-     * 解析短码，返回原始长链接。跳转接口直接调用它。
-     */
+    /** 解析短码，返回原始长链接。跳转接口直接调用它。 */
     public String resolve(String code) {
         ShortLinkEntity entity = loadEntity(code);
 
@@ -162,9 +135,7 @@ public class ShortLinkService {
         return new LinkStatsResponse(code, totalVisit(entity));
     }
 
-    /**
-     * 查询某个分组下的全部短链。
-     */
+    /** 查询某个分组下的全部短链。 */
     public List<LinkInfoResponse> listByGroup(String group) {
         List<ShortLinkEntity> entities = shortLinkMapper.selectList(
                 Wrappers.<ShortLinkEntity>lambdaQuery()
@@ -173,19 +144,12 @@ public class ShortLinkService {
         return entities.stream().map(this::toInfo).toList();
     }
 
-    /**
-     * 所有分组的汇总（含未分组，groupName 为 null）。
-     */
+    /** 所有分组的汇总（含未分组，groupName 为 null）。 */
     public List<GroupSummary> listGroups() {
         return shortLinkMapper.selectGroupSummaries();
     }
 
-    /**
-     * 分组统计报表：链接数、总访问、Top5。
-     *
-     * <p>注意：总访问量 = 数据库里的值 + 内存里还没落库的增量。
-     * 否则刚点了几下，报表会显示 0，用户会以为统计坏了。
-     */
+    /** 分组统计报表：链接数、总访问、Top5。 */
     public GroupStatsResponse groupStats(String group, int topN) {
         GroupSummary summary = shortLinkMapper.selectGroupSummaries().stream()
                 .filter(item -> Objects.equals(item.getGroupName(), group))
@@ -213,9 +177,7 @@ public class ShortLinkService {
                 topLinks);
     }
 
-    /**
-     * 禁用短链。更新数据库后同步刷新缓存，否则缓存里还是「正常」状态。
-     */
+    /** 禁用短链。更新数据库后同步刷新缓存，否则缓存里还是「正常」状态。 */
     @Transactional
     public void disable(String code) {
         ShortLinkEntity entity = loadEntity(code);
@@ -237,9 +199,7 @@ public class ShortLinkService {
                 entity.getCreateTime());
     }
 
-    /**
-     * 统一的「缓存 → 数据库」读取，防穿透逻辑都在这里。
-     */
+    /** 统一的「缓存 → 数据库」读取，防穿透逻辑都在这里。 */
     private ShortLinkEntity loadEntity(String code) {
         if (code == null || code.isBlank() || code.length() > properties.getMaxCodeLength()) {
             throw new BusinessException(ErrorCode.LINK_NOT_FOUND);

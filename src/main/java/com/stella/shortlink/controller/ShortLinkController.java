@@ -23,12 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * 短链管理接口（JSON）。
- *
- * <p>Controller 只做三件事：接参数、调 Service、包返回值。
- * 业务判断、异常、事务全在 Service 里——这样接口层薄，好测也好读。
- */
+/** 短链管理接口（JSON）。 */
 @RestController
 @RequestMapping("/api/links")
 @RequiredArgsConstructor
@@ -42,12 +37,7 @@ public class ShortLinkController {
         return Result.ok(shortLinkService.create(request.originalUrl(), request.expireDays()));
     }
 
-    /**
-     * 批量生成（最多 100 条），可指定分组。
-     *
-     * <p>和 {@code POST /api/links} 分成两个接口而不是复用一个，
-     * 是因为两者的语义不同：单条是「立即返回一个短链」，批量是「导入一批并给出逐条结果」。
-     */
+    /** 批量生成（最多 100 条），可指定分组。 */
     @PostMapping("/batch")
     public Result<BatchCreateResponse> createBatch(@Valid @RequestBody BatchCreateRequest request) {
         return Result.ok(shortLinkService.createBatch(request));

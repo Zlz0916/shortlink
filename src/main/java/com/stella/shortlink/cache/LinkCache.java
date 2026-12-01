@@ -10,20 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.concurrent.TimeUnit;
 
-/**
- * 短链缓存（Redis）。
- *
- * <p>三个设计点：
- * <ol>
- *   <li><b>为什么是 Redis 不是本地 Map？</b>本地缓存只属于单个实例，
- *       部署两台机器时，A 机器生成的短链在 B 机器上查不到。
- *       Redis 是外部共享存储，天然支持多实例。</li>
- *   <li><b>空值标记</b>：用一个特殊字符串 {@code __NULL__} 表示「这个短码不存在」，
- *       TTL 只给 60 秒（正常数据 600 秒），防止「先缓存了不存在、后来真的创建了」的误伤。</li>
- *   <li><b>降级</b>：Redis 挂掉时不能让整个服务不可用。
- *       读失败按「未命中」处理，继续查数据库；写失败只记日志。</li>
- * </ol>
- */
+/** 短链缓存（Redis）。 */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -39,9 +26,7 @@ public class LinkCache {
     private final ObjectMapper objectMapper;
     private final ShortLinkProperties properties;
 
-    /**
-     * @return 命中返回实体；命中空值标记返回 {@link #NULL_MARKER}；未命中返回 null
-     */
+    
     public Object get(String code) {
         try {
             String json = redisTemplate.opsForValue().get(key(code));
@@ -78,9 +63,7 @@ public class LinkCache {
         }
     }
 
-    /**
-     * 删除缓存（本项目暂未使用，留作「更新/删除后失效」的标准做法）。
-     */
+    /** 删除缓存（本项目暂未使用，留作「更新/删除后失效」的标准做法）。 */
     public void evict(String code) {
         try {
             redisTemplate.delete(key(code));

@@ -7,16 +7,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
 
-/**
- * URL 校验。
- *
- * <p>为什么要自己写而不只用 {@code @URL} 校验注解？
- * Hibernate Validator 的 URL 校验比较宽松，而且我们还要做两件事：
- * <ol>
- *   <li>只允许 http / https（挡住 javascript:、file: 这类协议）</li>
- *   <li>禁止把本服务的域名再缩短一次（否则会形成跳转环）</li>
- * </ol>
- */
+/** URL 校验。 */
 public final class UrlValidator {
 
     private static final int MAX_LENGTH = 2048;

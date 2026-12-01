@@ -15,7 +15,7 @@
     <artifactId>shortlink</artifactId>
     <version>1.0.0</version>
     <name>shortlink</name>
-    <description>短链服务 - 实习生简历项目</description>
+    <description>短链接服务</description>
 
     <properties>
         <java.version>17</java.version>

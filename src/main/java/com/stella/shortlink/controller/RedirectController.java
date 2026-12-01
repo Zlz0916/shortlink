@@ -14,18 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import java.net.URI;
 import java.util.Map;
 
-/**
- * 跳转接口：GET /{code} → 302 到原始长链接。
- *
- * <p>两个设计点：
- * <ol>
- *   <li><b>用 302 不用 301</b>：301 会被浏览器永久缓存，之后统计、改指向、下线全都失效。</li>
- *   <li><b>加 Cache-Control: no-store</b>：防止中间的代理/CDN 把 302 也缓存住。</li>
- * </ol>
- *
- * <p>路径用正则 {@code [0-9a-zA-Z]{1,10}} 限定，避免把 /favicon.ico、/h2-console
- * 这类路径也当成短码。
- */
+/** 跳转接口：GET /{code} → 302 到原始长链接。 */
 @Slf4j
 @Controller
 @RequiredArgsConstructor

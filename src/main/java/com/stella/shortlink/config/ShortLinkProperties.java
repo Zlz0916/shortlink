@@ -3,12 +3,7 @@ package com.stella.shortlink.config;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/**
- * 业务配置，对应 application.yml 里的 {@code shortlink.*}。
- *
- * <p>用 {@code @ConfigurationProperties} 而不是满屏 {@code @Value}：
- * 前者有类型校验、有 IDE 提示、还能按前缀分组。
- */
+/** 业务配置，对应 application.yml 里的 {@code shortlink.*}。 */
 @Data
 @ConfigurationProperties(prefix = "shortlink")
 public class ShortLinkProperties {
