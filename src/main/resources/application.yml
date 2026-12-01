@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  profiles:
+    active: dev
+  application:
+    name: shortlink
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      timeout: 2s
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: input          # 主键由雪花发号器生成，不让 MP 自动生成
+
+# 业务配置（绑定到 ShortLinkProperties）
+shortlink:
+  domain: http://localhost:8080   # 短链域名，生成短链接时拼接
+  default-expire-days: 30         # 默认有效期（天），0 表示永久
+  flush-interval-ms: 10000        # 访问计数刷库间隔
+  cache:
+    ttl-seconds: 600              # 正常短链缓存 10 分钟
+    empty-ttl-seconds: 60         # 空值标记只缓存 60 秒（防穿透，又避免误伤新建）
