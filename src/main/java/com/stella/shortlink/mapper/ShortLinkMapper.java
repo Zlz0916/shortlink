@@ -43,6 +43,10 @@ public interface ShortLinkMapper extends BaseMapper<ShortLinkEntity> {
     List<GroupSummary> selectGroupSummaries();
 
     /** 分组内全部短码（只取 code 一列，用于把内存里未落库的访问增量算进去）。 */
+    /** 启动预热用：取出全部短码 */
+    @Select("SELECT code FROM t_short_link")
+    List<String> selectAllCodes();
+
     @Select("SELECT code FROM t_short_link WHERE group_name = #{group}")
     List<String> selectCodesByGroup(@Param("group") String group);
 

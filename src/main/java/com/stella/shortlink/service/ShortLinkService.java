@@ -2,6 +2,7 @@ package com.stella.shortlink.service;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.stella.shortlink.cache.LinkCache;
+import com.stella.shortlink.cache.ShortLinkBloomFilter;
 import com.stella.shortlink.common.BusinessException;
 import com.stella.shortlink.common.ErrorCode;
 import com.stella.shortlink.config.ShortLinkProperties;
@@ -49,6 +50,7 @@ public class ShortLinkService {
     private final ShortLinkProperties properties;
     private final LinkCache linkCache;
     private final LinkVisitCounter visitCounter;
+    private final ShortLinkBloomFilter bloomFilter;
 
     /** 生成单条短链。 */
     @Transactional
@@ -66,6 +68,7 @@ public class ShortLinkService {
                 shortLinkMapper.insert(entity);
                 // 插入后顺手写缓存，避免第一次访问回源
                 linkCache.put(code, entity);
+                bloomFilter.add(code);
                 log.info("生成短链 code={} attempt={} url={}", code, attempt, normalized);
                 return new CreateLinkResponse(code, properties.getDomain() + "/" + code,
                         normalized, expireTime);
@@ -102,6 +105,7 @@ public class ShortLinkService {
         if (!toInsert.isEmpty()) {
             shortLinkMapper.insertBatch(toInsert);
             toInsert.forEach(entity -> linkCache.put(entity.getCode(), entity));
+            toInsert.forEach(entity -> bloomFilter.add(entity.getCode()));
         }
 
         int success = toInsert.size();
@@ -202,6 +206,11 @@ public class ShortLinkService {
     /** 统一的「缓存 → 数据库」读取，防穿透逻辑都在这里。 */
     private ShortLinkEntity loadEntity(String code) {
         if (code == null || code.isBlank() || code.length() > properties.getMaxCodeLength()) {
+            throw new BusinessException(ErrorCode.LINK_NOT_FOUND);
+        }
+
+        // 先过布隆过滤器：判定「一定不存在」时直接返回，连缓存都不查
+        if (!bloomFilter.mightContain(code)) {
             throw new BusinessException(ErrorCode.LINK_NOT_FOUND);
         }
 

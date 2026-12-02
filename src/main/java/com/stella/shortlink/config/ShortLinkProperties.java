@@ -22,6 +22,17 @@ public class ShortLinkProperties {
 
     private Cache cache = new Cache();
 
+    private Bloom bloom = new Bloom();
+
+    @Data
+    public static class Bloom {
+        /** 位图大小，必须是 2 的幂。2^24 ≈ 1677 万位（2 MB），可容纳百万级短码 */
+        private long bits = 1L << 24;
+
+        /** 哈希次数 k，越大误判率越低但耗时越高。7 次在百万级下误判率约 0.8% */
+        private int hashes = 7;
+    }
+
     @Data
     public static class Cache {
         /** 正常数据缓存时间（秒） */

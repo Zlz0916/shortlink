@@ -6,7 +6,7 @@
 
 - Java 17 / Spring Boot 3.4.10
 - MyBatis-Plus 3.5.7
-- Redis（缓存 + 发号）
+- Redis（缓存 + 发号 + 布隆过滤器位图）
 - H2（dev 零配置启动）/ MySQL 8（mysql profile）
 - Maven
 
