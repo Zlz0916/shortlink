@@ -1,5 +1,7 @@
 # 短链服务（ShortLink）
 
+![build](https://github.com/Zlz0916/shortlink/actions/workflows/ci.yml/badge.svg)
+
 一个把长链接压缩成短码、并支持 302 跳转与访问统计的后端服务。
 
 ## 技术栈
@@ -38,6 +40,16 @@ curl -X POST http://localhost:8080/api/links \
 | [docs/01-设计.md](docs/01-设计.md) | 需求、链路、表结构与核心设计取舍 |
 | [docs/02-实现说明.md](docs/02-实现说明.md) | 关键实现与代码位置 |
 
+
+
+## 测试
+
+```bash
+mvn test
+```
+
+覆盖短码生成的两个核心点：Base62 编解码（含边界值、非法字符）与短码唯一性
+（2 万个连续 ID 无重复、长度不超过 6 位、顺序不可推测）。共 9 个用例。
 
 ## 性能
 
